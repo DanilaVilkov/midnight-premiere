@@ -25,12 +25,19 @@ export default {async fetch(request,env){try{
  }
  if(path==='/api/logout'&&method==='POST')return json({ok:true},200,{'Set-Cookie':cookie('',0)});
  const auth=await authorized(request,env);
- if(path==='/api/guests'&&method==='GET'){
+ if((path==='/api/guests'&&method==='GET')||(path==='/api/table'&&method==='POST')){
   if(!auth)return json({error:'Unauthorized'},401);
   let guests;try{guests=JSON.parse(env.GUESTS_JSON||'[]');}catch{return json({error:'Invalid guest configuration'},503);}
   if(!Array.isArray(guests)||guests.length>70||!guests.every(g=>g&&typeof g.name==='string'&&g.name.trim()&&g.name.length<=180&&Number.isInteger(g.table)&&g.table>=1&&g.table<=8))return json({error:'Invalid guest configuration'},503);
   for(let n=1;n<=8;n++)if(guests.filter(g=>g.table===n).length>([3,6].includes(n)?5:10))return json({error:'Table capacity exceeded'},503);
-  return json(guests.map(({name,table})=>({name,table})));
+  if(path==='/api/guests')return json(guests.map(({name})=>({name})));
+  if(!request.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'Invalid request'},415);
+  const raw=await request.text();if(raw.length>1024)return json({error:'Invalid request'},400);
+  let name;try{name=JSON.parse(raw).name;}catch{return json({error:'Invalid request'},400);}
+  if(typeof name!=='string'||name.length>180)return json({error:'Invalid request'},400);
+  const matches=guests.filter(g=>g.name===name);
+  if(matches.length!==1)return json({error:'Guest not found or ambiguous'},404);
+  return json({table:matches[0].table});
  }
  if((method==='GET'||method==='HEAD')&&['/','/index.html','/login.html'].includes(path))return page(request,env,auth?'/index.html':'/login.html');
  return json({error:'Not found'},404);
