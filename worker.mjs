@@ -13,6 +13,9 @@ async function page(request,env,path){const u=new URL(request.url);u.pathname=pa
 export default {async fetch(request,env){try{
  const url=new URL(request.url),path=url.pathname,method=request.method;
  if((method==='GET'||method==='HEAD')&&['/','/index.html'].includes(path))return page(request,env,'/index.html');
+ if((method==='GET'||method==='HEAD')&&['/mandarin-a.webp','/mandarin-b.webp'].includes(path)){
+  const asset=await env.ASSETS.fetch(request);const h=new Headers(asset.headers);h.set('Cache-Control','public, max-age=86400');h.set('X-Content-Type-Options','nosniff');return new Response(asset.body,{status:asset.status,headers:h});
+ }
  if(!env.ENTRY_PHRASE||!env.SESSION_SECRET||env.SESSION_SECRET.length<32)return json({error:'Not configured'},503);
  if(method==='POST'&&request.headers.get('Origin')!==url.origin)return json({error:'Origin rejected'},403);
  if(path==='/api/login'&&method==='POST'){
