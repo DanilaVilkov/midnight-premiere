@@ -13,7 +13,7 @@ async function page(request,env,path){const u=new URL(request.url);u.pathname=pa
 export default {async fetch(request,env){try{
  const url=new URL(request.url),path=url.pathname,method=request.method;
  if((method==='GET'||method==='HEAD')&&['/','/index.html'].includes(path))return page(request,env,'/index.html');
- if((method==='GET'||method==='HEAD')&&['/mandarin-a.webp','/mandarin-b.webp'].includes(path)){
+ if((method==='GET'||method==='HEAD')&&(['/mandarin-a.webp','/mandarin-b.webp'].includes(path)||/^\/mandarin-v54-[1-7]\.webp$/.test(path))){
   const asset=await env.ASSETS.fetch(request);const h=new Headers(asset.headers);h.set('Cache-Control','public, max-age=86400');h.set('X-Content-Type-Options','nosniff');return new Response(asset.body,{status:asset.status,headers:h});
  }
  if(!env.ENTRY_PHRASE||!env.SESSION_SECRET||env.SESSION_SECRET.length<32)return json({error:'Not configured'},503);
