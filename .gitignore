@@ -1,0 +1,6 @@
+guests-private.json
+**/guests-private.json
+.dev.vars*
+.env*
+node_modules/
+.wrangler/
